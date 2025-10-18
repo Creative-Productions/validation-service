@@ -1,0 +1,32 @@
+version: "3.8"
+services:
+  postgres:
+    image: postgres:15-alpine
+    container_name: validation-service-db
+    environment:
+      POSTGRES_USER: ticketing
+      POSTGRES_PASSWORD: password
+      POSTGRES_DB: ticketing_validation
+    ports:
+      - "5443:5432"
+    volumes:
+      - postgres_data:/var/lib/postgresql/data
+
+  validation-service:
+    build: .
+    container_name: validation-service
+    environment:
+      NODE_ENV: development
+      PORT: 3013
+      DATABASE_URL: postgresql://ticketing:password@postgres:5432/ticketing_validation
+      AUDIT_SERVICE_URL: http://audit-service:3005
+      OFFLINE_CACHE_TTL: 3600
+    ports:
+      - "3013:3013"
+    volumes:
+      - .:/app
+      - /app/node_modules
+    command: npm run dev
+
+volumes:
+  postgres_data:
